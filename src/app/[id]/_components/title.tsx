@@ -1,11 +1,12 @@
 "use client"
 
-import { useParams, useRouter } from "next/navigation"
+import { useParams } from "next/navigation"
 import { useCallback, useEffect, useRef, useState, useTransition } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
 import { updateTitleAction } from "@/actions/content"
 import { authClient } from "@/auth/client"
+import { useReplaceAfterTransition } from "@/hooks/use-replace-after-transition"
 import { cn } from "@/lib/utils"
 
 interface TitleProps {
@@ -21,7 +22,7 @@ export function Title({ title, className, onChange }: TitleProps) {
   const [isPending, startTransition] = useTransition()
   const inputRef = useRef<HTMLInputElement>(null)
   const params = useParams()
-  const router = useRouter()
+  const replaceRoute = useReplaceAfterTransition()
   const { data: session } = authClient.useSession()
   const documentId = documentIdSchema.safeParse(params?.id).data
 
@@ -54,7 +55,7 @@ export function Title({ title, className, onChange }: TitleProps) {
           toast.success("タイトルを保存しました")
           // If this was a new document creation and we got a valid ID back, navigate to it
           if (!documentId && result.id !== currentId) {
-            router.replace(`/${result.id}`)
+            replaceRoute(`/${result.id}`)
           }
         }
       } catch (error) {
@@ -63,7 +64,7 @@ export function Title({ title, className, onChange }: TitleProps) {
         onChange(title)
       }
     })
-  }, [documentId, title, onChange, router, params, session])
+  }, [documentId, title, onChange, replaceRoute, params, session])
 
   const handleBlur = useCallback(() => {
     setIsEditing(false)

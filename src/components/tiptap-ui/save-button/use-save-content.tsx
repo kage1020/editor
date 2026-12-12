@@ -1,12 +1,13 @@
 "use client"
 
 import { useCurrentEditor } from "@tiptap/react"
-import { useParams, useRouter } from "next/navigation"
+import { useParams } from "next/navigation"
 import { useCallback, useTransition } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
 import { saveContentAction } from "@/actions/content"
 import { authClient } from "@/auth/client"
+import { useReplaceAfterTransition } from "@/hooks/use-replace-after-transition"
 
 interface UseSaveContentConfig {
   onSaved?: () => void
@@ -18,7 +19,7 @@ const documentIdSchema = z.uuid().optional()
 export function useSaveContent({ onSaved, title }: UseSaveContentConfig = {}) {
   const { editor } = useCurrentEditor()
   const [isPending, startTransition] = useTransition()
-  const router = useRouter()
+  const replaceRoute = useReplaceAfterTransition()
   const params = useParams()
   const { data: session } = authClient.useSession()
 
@@ -47,7 +48,7 @@ export function useSaveContent({ onSaved, title }: UseSaveContentConfig = {}) {
           if (result.success) {
             toast.success("保存しました")
             onSaved?.()
-            router.replace(`/${result.id}`)
+            replaceRoute(`/${result.id}`)
             resolve(true)
           } else {
             console.error("Failed to save:", result.error)
@@ -61,7 +62,7 @@ export function useSaveContent({ onSaved, title }: UseSaveContentConfig = {}) {
         }
       })
     })
-  }, [editor, onSaved, router, documentId, title, session])
+  }, [editor, onSaved, replaceRoute, documentId, title, session])
 
   return {
     handleSave,
