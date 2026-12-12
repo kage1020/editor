@@ -111,8 +111,8 @@ command to `pnpm run upload`, and leave the build command empty. cf reads
 variables it injects; if a build cannot authenticate, add the token as a build
 secret.
 
-`cf build` cannot build this project: it detects Next.js and runs `next build`,
-which writes no Build Output. `pnpm build:worker` runs the steps instead:
+`cf build` rejects OpenNext projects, but `cf deploy --prebuilt` accepts Build
+Output made another way. `pnpm build:worker` makes it in two steps:
 `opennextjs-cloudflare build` bundles the app into `.open-next/`, then
 `cf-wrangler build`, the Wrangler delegate `cf build` runs for projects bundled
 by Wrangler, wraps it with `src/worker.ts` and writes Build Output to
@@ -121,9 +121,9 @@ by Wrangler, wraps it with `src/worker.ts` and writes Build Output to
 an OpenNext incremental cache also needs `opennextjs-cloudflare populateCache
 remote` before deploying.
 
-cf cannot stream logs or set a single secret yet. Use
-`pnpm exec wrangler tail editor` and
-`pnpm exec wrangler secret put <NAME> --name editor`.
+Stream production logs with `pnpm exec cf observability tail --worker editor`,
+and set a secret with `pnpm exec cf workers secrets update <NAME>`, which
+prompts for the value.
 
 ## Technology Stack
 
