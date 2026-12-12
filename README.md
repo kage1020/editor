@@ -116,9 +116,9 @@ cf builds with Vite, where vinext and the Cloudflare Vite plugin write Build
 Output to `.cloudflare/output/`. The Worker entry, `src/worker.ts`, wraps
 vinext's fetch handler to add the cron handler.
 
-cf cannot stream logs or set a single secret yet. Use
-`pnpm dlx wrangler tail editor` and
-`pnpm dlx wrangler secret put <NAME> --name editor`.
+Stream production logs with `pnpm exec cf observability tail --worker editor`,
+and set a secret with `pnpm exec cf workers secrets update <NAME>`, which
+prompts for the value.
 
 ## Technology Stack
 
